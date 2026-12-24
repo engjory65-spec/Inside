@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Inside My Heart: letters to your future self</title>
+  <meta name="claude:search" content="A warm, private journaling app in English, Arabic and French where you write letters to your future self, seal them until a chosen date, then open them with a wax-seal ritual. Mood pills, insight cards, a capsule jar, a countdown vault, light and night themes. Similar to a digital time capsule.">
+  <meta name="description" content="Write from your heart to your future self, seal it until a date you choose, and open it when the time comes. Everything stays in your browser.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#vault">Skip to your capsules</a>
+
+  <!-- Shown only while the judge demo clock is active, so nobody mistakes it for the real date -->
+  <div id="demoBanner" class="demo-banner" role="status" hidden></div>
+
+  <header class="site-header">
+    <hgroup class="brand">
+      <h1>
+        <svg class="heart" viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2603a"/><stop offset="1" stop-color="#c23a58"/></linearGradient></defs><path fill="url(#hg)" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 4.8 6.2 4.5c2-.2 3.9.8 5.8 3 1.9-2.2 3.8-3.2 5.8-3 3.5.3 5.3 3.9 3.8 7.3C19.5 16.4 12 21 12 21z"/></svg>
+        Inside My Heart
+      </h1>
+      <p class="tagline">Write what is in your heart today. Open it when the time comes.</p>
+    </hgroup>
+    <div class="header-actions">
+      <span class="privacy-badge" title="Letters never leave this browser. There is no server and no account.">
+        <span class="privacy-dot" aria-hidden="true"></span>
+        Stored only on this device
+      </span>
+      <div id="themeSwitch" class="theme-switch" role="group" aria-label="Colour theme">
+        <button type="button" data-theme-choice="light" aria-pressed="true">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Night</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ============ COMPOSER ============ -->
+    <section class="composer" aria-labelledby="composerTitle">
+      <h2 id="composerTitle">Write a letter</h2>
+      <p class="composer-intro">Take a breath. Say what you would want to hear later.</p>
+
+      <form id="capsuleForm" novalidate>
+        <div class="field">
+          <label for="title">Title</label>
+          <input type="text" id="title" name="title" maxlength="80" autocomplete="off" required>
+        </div>
+
+        <fieldset class="field mood-field">
+          <legend>How are you feeling right now?</legend>
+          <div id="moodOptions" class="mood-options"></div>
+        </fieldset>
+
+        <div class="field">
+          <label for="tag">What is this letter about?</label>
+          <select id="tag" name="tag" required></select>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="body">Your letter</label>
+            <button type="button" id="promptBtn" class="btn btn-link">Suggest a prompt</button>
+          </div>
+          <div id="promptBox" class="prompt-box" hidden>
+            <p id="promptText"></p>
+            <div class="prompt-actions">
+              <button type="button" id="usePromptBtn" class="btn btn-small">Add to letter</button>
+              <button type="button" id="nextPromptBtn" class="btn btn-small btn-quiet">Another one</button>
+            </div>
+          </div>
+          <textarea id="body" name="body" rows="9" maxlength="5000" aria-describedby="bodyCount" required></textarea>
+          <output class="hint" id="bodyCount" for="body">0 / 5000</output>
+        </div>
+
+        <div class="field">
+          <label for="extra">Song or quote of the day <span class="optional">(optional)</span></label>
+          <input type="text" id="extra" name="extra" maxlength="140" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="unlockAt">Open on</label>
+          <input type="datetime-local" id="unlockAt" name="unlockAt" required>
+          <div class="quick-dates" role="group" aria-label="Quick unlock dates">
+            <button type="button" class="btn btn-small btn-quiet" data-days="7">In 1 week</button>
+            <button type="button" class="btn btn-small btn-quiet" data-days="30">In 1 month</button>
+            <button type="button" class="btn btn-small btn-quiet" data-days="365">In 1 year</button>
+          </div>
+        </div>
+
+        <p id="formError" class="form-error" role="alert" hidden></p>
+
+        <div class="form-footer">
+          <label class="check">
+            <input type="checkbox" id="autosave" checked>
+            Save my draft on this device
+          </label>
+          <button type="submit" class="btn btn-primary">Seal this letter</button>
+        </div>
+        <output id="draftStatus" class="hint"></output>
+      </form>
+    </section>
+
+    <!-- ============ RIGHT COLUMN ============ -->
+    <div class="right-col">
+      <section class="insights" aria-labelledby="insightsTitle">
+        <h2 id="insightsTitle">Mood insights</h2>
+        <p id="insightSummary" class="insight-summary"></p>
+        <div class="stat-cards">
+          <div class="stat stat-sealed"><span class="stat-label">Sealed</span><output class="stat-num" id="stat-sealed">0</output><span class="stat-bar"><span id="bar-sealed"></span></span></div>
+          <div class="stat stat-ready"><span class="stat-label">Ready</span><output class="stat-num" id="stat-ready">0</output><span class="stat-bar"><span id="bar-ready"></span></span></div>
+          <div class="stat stat-opened"><span class="stat-label">Opened</span><output class="stat-num" id="stat-opened">0</output><span class="stat-bar"><span id="bar-opened"></span></span></div>
+        </div>
+        <div class="chart-grid">
+          <figure class="chart">
+            <figcaption>Letters by mood</figcaption>
+            <div id="moodChart"></div>
+            <ul class="legend" aria-hidden="true">
+              <li><span class="swatch swatch-sealed"></span>Sealed</li>
+              <li><span class="swatch swatch-ready"></span>Ready to open</li>
+              <li><span class="swatch swatch-opened"></span>Opened</li>
+            </ul>
+          </figure>
+          <figure class="chart">
+            <figcaption>Mood timeline (when you wrote)</figcaption>
+            <div id="timelineChart"></div>
+          </figure>
+        </div>
+      </section>
+
+      <section id="vault" class="vault" aria-labelledby="vaultTitle" tabindex="-1">
+        <header class="vault-head">
+          <h2 id="vaultTitle">Your capsules</h2>
+          <output id="vaultCount" class="hint"></output>
+        </header>
+
+        <search class="toolbar">
+          <div class="field grow">
+            <label for="search">Search</label>
+            <input type="search" id="search" placeholder="Title, mood, or words from opened letters" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="filterStatus">Status</label>
+            <select id="filterStatus">
+              <option value="all">All</option>
+              <option value="sealed">Sealed</option>
+              <option value="ready">Ready to open</option>
+              <option value="opened">Opened</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filterMood">Mood</label>
+            <select id="filterMood"></select>
+          </div>
+          <div class="field">
+            <label for="filterTag">Topic</label>
+            <select id="filterTag"></select>
+          </div>
+        </search>
+
+        <div class="vault-actions" role="group" aria-label="Memory lane and backup tools">
+          <button type="button" id="randomBtn" class="btn btn-small">Random opened memory</button>
+          <button type="button" id="exportBtn" class="btn btn-small btn-quiet">Export backup</button>
+          <label class="btn btn-small btn-quiet file-btn">
+            Import backup
+            <input type="file" id="importInput" accept="application/json,.json" class="visually-hidden">
+          </label>
+          <button type="button" id="samplesBtn" class="btn btn-small btn-quiet">Load sample capsules</button>
+          <button type="button" id="removeSamplesBtn" class="btn btn-small btn-quiet">Remove samples</button>
+        </div>
+
+        <ul id="capsuleList" class="capsule-list"></ul>
+        <div id="emptyState" class="empty" hidden></div>
+      </section>
+
+      <!-- Clearly separated from the real lock logic. It only shifts the clock inside this tab. -->
+      <aside class="judge-panel" aria-labelledby="judgeTitle">
+        <details>
+          <summary id="judgeTitle">Judge demo controls: time travel preview</summary>
+          <p>
+            This panel is for demonstrations only. It moves the app's clock forward inside this tab so sealed
+            capsules can be opened without waiting. It is not saved, and a page reload returns to the real time.
+          </p>
+          <div class="judge-buttons">
+            <button type="button" class="btn btn-small" data-offset-days="1">Jump +1 day</button>
+            <button type="button" class="btn btn-small" data-offset-days="7">Jump +1 week</button>
+            <button type="button" class="btn btn-small" data-offset-days="30">Jump +1 month</button>
+            <button type="button" class="btn btn-small" data-offset-days="365">Jump +1 year</button>
+            <button type="button" class="btn btn-small btn-quiet" id="resetClockBtn">Return to real time</button>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div id="langSwitch" class="lang-links" role="group" aria-label="Language">
+      <button type="button" data-lang-choice="en" lang="en" aria-pressed="true">English</button>
+      <button type="button" data-lang-choice="ar" lang="ar" aria-pressed="false">العربية</button>
+      <button type="button" data-lang-choice="fr" lang="fr" aria-pressed="false">Français</button>
+    </div>
+    <p><small>Inside My Heart keeps everything in this browser's local storage. Clearing site data erases your letters, so export a backup now and then.</small></p>
+  </footer>
+
+  <!-- ============ LETTER DIALOG (opening ritual + Looking Back) ============ -->
+  <dialog id="letterDialog" class="dialog letter-dialog" aria-labelledby="letterTitle">
+    <div id="letterContent"></div>
+  </dialog>
+
+  <!-- ============ CONFIRM DIALOG ============ -->
+  <dialog id="confirmDialog" class="dialog confirm-dialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <form method="dialog">
+      <h2 id="confirmTitle"></h2>
+      <p id="confirmMessage"></p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn btn-quiet">Keep it</button>
+        <button type="submit" value="confirm" id="confirmOk" class="btn btn-danger"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toastRegion" class="toast-region" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
